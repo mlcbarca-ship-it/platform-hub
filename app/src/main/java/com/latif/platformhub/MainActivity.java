@@ -36,11 +36,25 @@ public class MainActivity extends Activity {
                 String url = request.getUrl().toString();
                 if (url.startsWith("file://")) return false;
                 try {
+                    if (url.startsWith("intent://")) {
+                        Intent intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
+                        if (intent != null) {
+                            if (getPackageManager().resolveActivity(intent, 0) != null) {
+                                startActivity(intent);
+                                return true;
+                            }
+                            String fallbackUrl = intent.getStringExtra("browser_fallback_url");
+                            if (fallbackUrl != null) {
+                                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(fallbackUrl)));
+                                return true;
+                            }
+                        }
+                    }
                     Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
                     startActivity(intent);
                     return true;
                 } catch (Exception e) {
-                    return false;
+                    return true;
                 }
             }
         });
