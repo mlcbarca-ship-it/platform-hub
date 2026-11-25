@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
@@ -6,49 +6,77 @@
 <title>Platform Hub</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
-  body { background: #0f0f0f; color: #fff; display: flex; flex-direction: row; height: 100vh; overflow: hidden; }
-  #sidebar { width: 250px; background: #161616; padding: 16px 12px; display: flex; flex-direction: column; gap: 8px; border-right: 1px solid #282828; overflow-y: auto; flex-shrink: 0; }
-  .sec-title { color: #888; font-size: 12px; font-weight: bold; margin-top: 8px; letter-spacing: 1px; }
-  .nav-btn { background: #222; color: #e5e5e5; border: 2px solid transparent; padding: 12px 14px; font-size: 16px; font-weight: bold; text-align: left; border-radius: 8px; }
-  .nav-btn:focus, .nav-btn.active { background: #0078d7; color: #fff; border-color: #fdb912; outline: none; }
+  body { background: #0b0d12; color: #f5f5f5; display: flex; flex-direction: row; height: 100vh; overflow: hidden; }
+  
+  /* Sol / Üst Navigasyon */
+  #sidebar { width: 240px; background: #12151e; padding: 16px 12px; display: flex; flex-direction: column; gap: 8px; border-right: 1px solid #222736; overflow-y: auto; flex-shrink: 0; }
+  .brand { font-size: 18px; font-weight: 800; color: #fdb912; letter-spacing: 0.5px; padding: 4px 8px 10px; border-bottom: 1px solid #222736; margin-bottom: 4px; }
+  .sec-title { color: #7b849b; font-size: 11px; font-weight: 700; margin-top: 10px; padding-left: 6px; letter-spacing: 1px; }
+  .nav-btn { background: #1a1f2c; color: #dce1ee; border: 2px solid transparent; padding: 11px 14px; font-size: 14px; font-weight: 600; text-align: left; border-radius: 10px; cursor: pointer; transition: 0.15s; }
+  .nav-btn:focus, .nav-btn.active { background: #e50914; color: #fff; border-color: #fdb912; outline: none; }
+  
+  /* Ana İçerik Alanı */
   #main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-  #topbar { background: #1a1a1a; padding: 14px 20px; border-bottom: 1px solid #282828; }
-  #header-title { font-size: 20px; font-weight: bold; }
-  #filterbar { background: #14181f; padding: 10px 16px; display: flex; gap: 8px; overflow-x: auto; border-bottom: 1px solid #252525; flex-shrink: 0; }
-  .chip { background: #262a33; color: #fff; border: 2px solid transparent; padding: 7px 12px; border-radius: 6px; font-size: 13px; font-weight: bold; white-space: nowrap; }
-  .chip:focus, .chip.active { background: #00966e; border-color: #fff; outline: none; }
-  .chip.gs { background: #8c0a2a; color: #fdb912; }
-  #grid { flex: 1; padding: 16px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; align-content: start; }
-  .card { background: #1e1e1e; border-radius: 10px; overflow: hidden; border: 3px solid transparent; display: flex; flex-direction: column; }
-  .card:focus { transform: scale(1.02); border-color: #00a8ff; outline: none; }
-  .card.gs-card { background: #340814; border-color: #fdb912; }
-  .card.gs-card:focus { border-color: #fff; }
-  .badge { padding: 7px; font-size: 12px; font-weight: bold; text-align: center; background: #333; }
-  .time-bar { padding: 5px; font-size: 12px; font-weight: bold; text-align: center; background: #141414; color: #fdb912; }
-  .poster { width: 100%; height: 280px; object-fit: cover; }
-  .card-body { padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 6px; min-height: 115px; }
-  .gs-logo { width: 46px; height: 46px; object-fit: contain; }
-  .teams { font-size: 16px; font-weight: bold; line-height: 1.3; }
-  .btn-row { display: flex; width: 100%; }
-  .watch-btn { flex: 1; background: #0078d7; color: #fff; border: none; padding: 11px; font-size: 14px; font-weight: bold; }
-  .fav-btn { width: 52px; background: #2c5e94; color: #fff; border: none; padding: 11px; font-size: 16px; font-weight: bold; }
-  .gs-card .watch-btn { background: #fdb912; color: #23050c; }
-  .gs-card .fav-btn { background: #a90432; color: #fff; }
+  #topbar { background: #12151e; padding: 14px 18px; border-bottom: 1px solid #222736; display: flex; justify-content: space-between; align-items: center; }
+  #header-title { font-size: 18px; font-weight: 700; color: #fff; }
+  
+  /* Filtre Çipleri */
+  #filterbar { background: #0f121a; padding: 10px 14px; display: flex; gap: 8px; overflow-x: auto; border-bottom: 1px solid #1e2330; flex-shrink: 0; scrollbar-width: none; }
+  #filterbar::-webkit-scrollbar { display: none; }
+  .chip { background: #1c2230; color: #cfd6e6; border: 1.5px solid #2b3347; padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+  .chip:focus, .chip.active { background: #00a878; color: #fff; border-color: #fff; outline: none; }
+  .chip.gs { background: #7a0822; color: #fdb912; border-color: #fdb912; }
+  .chip.gs.active { background: #a90432; color: #fff; }
 
-  /* Telefon Dikey Ekran Uyumu */
+  /* Kart Izgarası */
+  #grid { flex: 1; padding: 14px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 14px; align-content: start; }
+  
+  /* Sinema / Dizi Kartı */
+  .media-card { background: #161a24; border-radius: 12px; overflow: hidden; border: 2px solid #232938; display: flex; flex-direction: column; transition: transform 0.15s; }
+  .media-card:focus { transform: scale(1.03); border-color: #fdb912; outline: none; }
+  .poster-wrap { position: relative; width: 100%; aspect-ratio: 2 / 3; background: #0d1017; overflow: hidden; }
+  .poster-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .rating-pill { position: absolute; top: 8px; right: 8px; background: rgba(11, 13, 18, 0.88); color: #fdb912; font-size: 12px; font-weight: 800; padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(253,185,18,0.4); }
+  .plat-pill { position: absolute; bottom: 8px; left: 8px; background: #e50914; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 5px; }
+  .media-info { padding: 10px; display: flex; flex-direction: column; gap: 8px; flex: 1; justify-content: space-between; }
+  .media-title { font-size: 14px; font-weight: 700; line-height: 1.3; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+  /* Maç Kartı */
+  .match-card { background: #161a24; border-radius: 12px; overflow: hidden; border: 2px solid #252c3d; display: flex; flex-direction: column; }
+  .match-card:focus { border-color: #00a8ff; outline: none; }
+  .match-card.gs-card { background: linear-gradient(145deg, #3a0714 0%, #1d0910 100%); border-color: #fdb912; }
+  .match-badge { padding: 7px 10px; font-size: 11px; font-weight: 800; text-align: center; letter-spacing: 0.3px; }
+  .match-time { padding: 6px; font-size: 12px; font-weight: 700; text-align: center; background: rgba(0,0,0,0.35); color: #fdb912; }
+  .match-body { padding: 14px 10px; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 6px; }
+  .gs-logo { width: 42px; height: 42px; object-fit: contain; }
+  .teams { font-size: 15px; font-weight: 700; line-height: 1.35; color: #fff; }
+  .vs-tag { font-size: 11px; color: #8c96ad; font-weight: 800; }
+
+  /* Ortak Buton Satırı */
+  .btn-row { display: flex; width: 100%; border-top: 1px solid #232938; }
+  .watch-btn { flex: 1; background: #1f6feb; color: #fff; border: none; padding: 10px 6px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .fav-btn { width: 44px; background: #262e40; color: #fdb912; border: none; padding: 10px 0; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .gs-card .watch-btn { background: #fdb912; color: #24040c; }
+  .gs-card .fav-btn { background: #8c0a2a; color: #fff; }
+
+  /* Mobil Dikey Ekran Düzeni */
   @media (max-width: 768px) {
     body { flex-direction: column; }
-    #sidebar { width: 100%; flex-direction: row; overflow-x: auto; padding: 10px; border-right: none; border-bottom: 1px solid #282828; }
-    .sec-title { display: none; }
-    .nav-btn { white-space: nowrap; padding: 9px 12px; font-size: 14px; }
-    #grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; padding: 10px; }
+    #sidebar { width: 100%; flex-direction: row; overflow-x: auto; padding: 10px; border-right: none; border-bottom: 1px solid #222736; scrollbar-width: none; }
+    #sidebar::-webkit-scrollbar { display: none; }
+    .brand, .sec-title { display: none; }
+    .nav-btn { white-space: nowrap; padding: 8px 14px; font-size: 13px; border-radius: 20px; }
+    #topbar { padding: 10px 14px; }
+    #header-title { font-size: 16px; }
+    #grid { grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 10px; }
   }
 </style>
 </head>
 <body>
   <div id="sidebar">
-    <div class="sec-title">KATALOG & MACLAR</div>
-    <button class="nav-btn active focusable" onclick="switchTab('matches', this)">Canli Maclar</button>
+    <div class="brand">PLATFORM HUB</div>
+    <div class="sec-title">KATALOG & MAÇLAR</div>
+    <button class="nav-btn active focusable" onclick="switchTab('matches', this)">Canlı Maçlar</button>
     <button class="nav-btn focusable" onclick="switchTab('movies', this)">Filmler</button>
     <button class="nav-btn focusable" onclick="switchTab('series', this)">Diziler</button>
     <button class="nav-btn focusable" onclick="switchTab('favs', this)">Favorilerim</button>
@@ -58,11 +86,12 @@
     <button class="nav-btn focusable" onclick="launchUrl('https://www.disneyplus.com')">Disney+</button>
     <button class="nav-btn focusable" onclick="launchUrl('https://www.max.com')">Max</button>
     <button class="nav-btn focusable" onclick="launchUrl('https://tvplus.com.tr/canli-tv')">TV+</button>
-    <button class="nav-btn focusable" onclick="launchUrl('https://www.beinconnect.com.tr/canli-tv')">beinconnect</button>
+    <button class="nav-btn focusable" onclick="launchUrl('https://www.beinconnect.com.tr/canli-tv')">beIN CONNECT</button>
     <button class="nav-btn focusable" onclick="launchUrl('https://www.tabii.com/tr/watch/live')">Tabii</button>
   </div>
+
   <div id="main">
-    <div id="topbar"><div id="header-title">Canli Maclar (Avrupa Devleri & GS)</div></div>
+    <div id="topbar"><div id="header-title">Canlı ve Yaklaşan Maçlar</div></div>
     <div id="filterbar"></div>
     <div id="grid"></div>
   </div>
@@ -70,8 +99,18 @@
 <script>
 const API_KEY = "f22382a7f2fea9562824f4d3eca4dadd";
 let allMatches = [];
-let activeLeague = "Tumu";
+let activeLeague = "Tümü";
+let activeProvider = "8|119|337|1899";
+let activeProviderName = "Tümü";
 let favList = JSON.parse(localStorage.getItem('android_hub_favs') || '[]');
+
+const PROVIDERS = [
+  { id: "8|119|337|1899", name: "Tümü", color: "#00a878", searchUrl: "https://www.google.com/search?q=" },
+  { id: "8", name: "Netflix", color: "#e50914", searchUrl: "https://www.netflix.com/search?q=" },
+  { id: "119", name: "Prime Video", color: "#00a8e1", searchUrl: "https://www.primevideo.com/search/ref=atv_nb_sr?phrase=" },
+  { id: "337", name: "Disney+", color: "#113ccf", searchUrl: "https://www.disneyplus.com/search?q=" },
+  { id: "1899", name: "Max", color: "#002be7", searchUrl: "https://play.max.com/search?q=" }
+];
 
 const ALLOWED_TEAMS = [
   "galatasaray", "fenerbahce", "fenerbahçe", "besiktas", "beşiktaş", "trabzonspor",
@@ -97,43 +136,70 @@ function switchTab(tab, btn) {
   document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   if (tab === 'matches') {
-    document.getElementById('header-title').innerText = 'Canli Maclar (Avrupa Devleri & GS)';
+    document.getElementById('header-title').innerText = 'Canlı ve Yaklaşan Maçlar';
     renderMatchFilters(); renderMatches();
   } else if (tab === 'movies') {
     document.getElementById('header-title').innerText = 'Son 1 Ay Eklenen Filmler';
-    document.getElementById('filterbar').innerHTML = ''; loadTmdb('movie');
+    renderProviderFilters('movie'); loadTmdb('movie');
   } else if (tab === 'series') {
     document.getElementById('header-title').innerText = 'Son 1 Ay Eklenen Diziler';
-    document.getElementById('filterbar').innerHTML = ''; loadTmdb('tv');
+    renderProviderFilters('tv'); loadTmdb('tv');
   } else if (tab === 'favs') {
     document.getElementById('header-title').innerText = 'Favorilerim';
     document.getElementById('filterbar').innerHTML = ''; renderFavs();
   }
 }
 
+function renderProviderFilters(mediaType) {
+  const fb = document.getElementById('filterbar');
+  fb.innerHTML = '';
+  PROVIDERS.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'chip focusable' + (p.id === activeProvider ? ' active' : '');
+    b.innerText = p.name;
+    b.onclick = () => {
+      activeProvider = p.id;
+      activeProviderName = p.name;
+      renderProviderFilters(mediaType);
+      loadTmdb(mediaType);
+    };
+    fb.appendChild(b);
+  });
+}
+
 function renderMatchFilters() {
-  const cats = ["Tumu", "Galatasaray", "Sampiyonlar Ligi", "Turkiye Super Lig", "Ingiltere Premier Lig", "Ispanya La Liga", "Italya Serie A", "Almanya Bundesliga", "Fransa Ligue 1"];
+  const cats = ["Tümü", "Galatasaray", "Şampiyonlar Ligi", "Süper Lig", "Premier Lig", "La Liga", "Serie A", "Bundesliga", "Ligue 1"];
   const fb = document.getElementById('filterbar');
   fb.innerHTML = '';
   cats.forEach(c => {
     const b = document.createElement('button');
     b.className = 'chip focusable' + (c === activeLeague ? ' active' : '') + (c === 'Galatasaray' ? ' gs' : '');
-    b.innerText = c; b.tabIndex = 0;
+    b.innerText = c;
     b.onclick = () => { activeLeague = c; renderMatchFilters(); renderMatches(); };
     fb.appendChild(b);
   });
 }
 
+function getEspnDateRange() {
+  const fmt = d => d.toISOString().slice(0, 10).replace(/-/g, '');
+  const start = new Date();
+  const end = new Date(Date.now() + 14 * 86400000);
+  return fmt(start) + "-" + fmt(end);
+}
+
 async function fetchMatches() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '<div style="padding:20px;color:#aaa;">Maç fikstürü yükleniyor...</div>';
+  const dateRange = getEspnDateRange();
   const leagues = [
-    { code: "uefa.champions", name: "Sampiyonlar Ligi", plat: "Tabii", color: "#00a573", url: "https://www.tabii.com/tr/watch/live" },
-    { code: "uefa.europa", name: "Sampiyonlar Ligi", plat: "Tabii", color: "#00a573", url: "https://www.tabii.com/tr/watch/live" },
-    { code: "tur.1", name: "Turkiye Super Lig", plat: "beinconnect", color: "#642396", url: "https://www.beinconnect.com.tr/canli-tv" },
-    { code: "eng.1", name: "Ingiltere Premier Lig", plat: "beinconnect", color: "#642396", url: "https://www.beinconnect.com.tr/canli-tv" },
-    { code: "fra.1", name: "Fransa Ligue 1", plat: "beinconnect", color: "#642396", url: "https://www.beinconnect.com.tr/canli-tv" },
-    { code: "esp.1", name: "Ispanya La Liga", plat: "TV+", color: "#d29600", url: "https://tvplus.com.tr/canli-tv" },
-    { code: "ita.1", name: "Italya Serie A", plat: "TV+", color: "#d29600", url: "https://tvplus.com.tr/canli-tv" },
-    { code: "ger.1", name: "Almanya Bundesliga", plat: "TV+", color: "#d29600", url: "https://tvplus.com.tr/canli-tv" }
+    { code: "uefa.champions", name: "Şampiyonlar Ligi", plat: "Tabii", color: "#00a573", url: "https://www.tabii.com/tr/watch/live" },
+    { code: "uefa.europa", name: "Avrupa Ligi", plat: "Tabii", color: "#00a573", url: "https://www.tabii.com/tr/watch/live" },
+    { code: "tur.1", name: "Süper Lig", plat: "beIN CONNECT", color: "#642396", url: "https://www.beinconnect.com.tr/canli-tv" },
+    { code: "eng.1", name: "Premier Lig", plat: "beIN CONNECT", color: "#642396", url: "https://www.beinconnect.com.tr/canli-tv" },
+    { code: "fra.1", name: "Ligue 1", plat: "beIN CONNECT", color: "#642396", url: "https://www.beinconnect.com.tr/canli-tv" },
+    { code: "esp.1", name: "La Liga", plat: "TV+ (S Sport)", color: "#d29600", url: "https://tvplus.com.tr/canli-tv" },
+    { code: "ita.1", name: "Serie A", plat: "TV+ (S Sport)", color: "#d29600", url: "https://tvplus.com.tr/canli-tv" },
+    { code: "ger.1", name: "Bundesliga", plat: "TV+ (Tivibu)", color: "#d29600", url: "https://tvplus.com.tr/canli-tv" }
   ];
 
   let list = [];
@@ -141,7 +207,7 @@ async function fetchMatches() {
 
   for (const lg of leagues) {
     try {
-      const res = await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/" + lg.code + "/scoreboard");
+      const res = await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/" + lg.code + "/scoreboard?dates=" + dateRange);
       const data = await res.json();
       for (const ev of (data.events || [])) {
         const comp = ev.competitions[0];
@@ -157,10 +223,10 @@ async function fetchMatches() {
         if (!ALLOWED_TEAMS.some(t => check.includes(t))) continue;
 
         const dt = new Date(ev.date);
-        const dateStr = dt.toLocaleDateString('tr-TR');
+        const dateStr = dt.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' });
         const timeStr = state === "in"
           ? ("CANLI (" + homeObj.score + "-" + awayObj.score + ") • " + comp.status.type.shortDetail)
-          : (dt.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + " TSI");
+          : (dt.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }));
 
         const key = dateStr + "_" + home + "_" + away;
         if (seen.has(key)) continue;
@@ -169,7 +235,7 @@ async function fetchMatches() {
         const isGs = check.includes("galatasaray");
         const isTr = TURKISH_CLUBS.some(t => check.includes(t));
 
-        if (lg.name === "Sampiyonlar Ligi" && isTr) {
+        if ((lg.name === "Şampiyonlar Ligi" || lg.name === "Avrupa Ligi") && isTr) {
           list.push({ home, away, league: lg.name, plat: "TV+ (TRT 1)", color: "#d29600", url: "https://tvplus.com.tr/canli-tv/trt-1-izle", dateStr, timeStr, isGs, isLive: state === "in", rawDate: dt });
         }
         list.push({ home, away, league: lg.name, plat: lg.plat, color: lg.color, url: lg.url, dateStr, timeStr, isGs, isLive: state === "in", rawDate: dt });
@@ -186,32 +252,77 @@ function renderMatches() {
   const grid = document.getElementById('grid');
   grid.innerHTML = '';
   const filtered = allMatches.filter(m => {
-    if (activeLeague === "Tumu") return true;
+    if (activeLeague === "Tümü") return true;
     if (activeLeague === "Galatasaray") return m.isGs;
     return m.league === activeLeague;
   });
 
   if (filtered.length === 0) {
-    grid.innerHTML = '<div style="font-size:16px;color:#aaa;">Secili kategoride canli veya yaklasan mac yok.</div>';
+    grid.innerHTML = '<div style="grid-column:1/-1;padding:20px;color:#9aa4bd;">Seçili kategoride önümüzdeki 14 gün içinde maç bulunamadı.</div>';
     return;
   }
 
   filtered.forEach(m => {
     const title = m.home + " - " + m.away;
     const card = document.createElement('div');
-    card.className = 'card focusable' + (m.isGs ? ' gs-card' : '');
+    card.className = 'match-card focusable' + (m.isGs ? ' gs-card' : '');
     card.tabIndex = 0;
     card.onclick = () => launchUrl(m.url);
     card.innerHTML =
-      '<div class="badge" style="background:' + (m.isGs ? '#a90432;color:#fdb912' : m.color) + '">' + (m.isGs ? '★ GS • ' : '') + m.plat + ' | ' + m.league + '</div>' +
-      '<div class="time-bar">' + m.dateStr + ' • ' + m.timeStr + '</div>' +
-      '<div class="card-body">' +
+      '<div class="match-badge" style="background:' + (m.isGs ? '#a90432;color:#fdb912' : m.color) + '">' + (m.isGs ? '★ GS • ' : '') + m.plat + ' • ' + m.league + '</div>' +
+      '<div class="match-time">' + m.dateStr + ' • ' + m.timeStr + '</div>' +
+      '<div class="match-body">' +
         (m.isGs ? '<img class="gs-logo" src="https://a.espncdn.com/i/teamlogos/soccer/500/432.png">' : '') +
-        '<div class="teams">' + m.home + '<br>vs<br>' + m.away + '</div>' +
+        '<div class="teams">' + m.home + '<div class="vs-tag">VS</div>' + m.away + '</div>' +
       '</div>' +
       '<div class="btn-row">' +
-        '<button class="watch-btn" onclick="event.stopPropagation();launchUrl(\'' + m.url + '\')">Canli Izle</button>' +
+        '<button class="watch-btn" onclick="event.stopPropagation();launchUrl(\'' + m.url + '\')">Yayına Git</button>' +
         '<button class="fav-btn" onclick=\'event.stopPropagation();toggleFav(' + JSON.stringify({ title, plat: m.plat, url: m.url, poster: m.isGs ? "https://a.espncdn.com/i/teamlogos/soccer/500/432.png" : "" }) + ')\'>★</button>' +
+      '</div>';
+    grid.appendChild(card);
+  });
+}
+
+async function loadTmdb(type) {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '<div style="grid-column:1/-1;padding:20px;color:#aaa;">İçerikler yükleniyor...</div>';
+  const today = new Date().toISOString().split('T')[0];
+  const past = new Date(Date.now() - 35 * 86400000).toISOString().split('T')[0];
+  const dateParam = type === 'movie'
+    ? ('primary_release_date.gte=' + past + '&primary_release_date.lte=' + today)
+    : ('first_air_date.gte=' + past + '&first_air_date.lte=' + today);
+  const url = 'https://api.themoviedb.org/3/discover/' + type + '?api_key=' + API_KEY + '&language=tr-TR&watch_region=TR&with_watch_providers=' + activeProvider + '&sort_by=vote_average.desc&vote_count.gte=15&' + dateParam;
+  
+  const res = await fetch(url);
+  const data = await res.json();
+  grid.innerHTML = '';
+
+  const provObj = PROVIDERS.find(p => p.id === activeProvider) || PROVIDERS[0];
+
+  (data.results || []).forEach(item => {
+    if (!item.poster_path) return;
+    const title = item.title || item.name;
+    const poster = 'https://image.tmdb.org/t/p/w500' + item.poster_path;
+    const targetUrl = provObj.id === "8|119|337|1899"
+      ? ('https://www.google.com/search?q=' + encodeURIComponent(title + ' izle'))
+      : (provObj.searchUrl + encodeURIComponent(title));
+
+    const card = document.createElement('div');
+    card.className = 'media-card focusable';
+    card.tabIndex = 0;
+    card.onclick = () => launchUrl(targetUrl);
+    card.innerHTML =
+      '<div class="poster-wrap">' +
+        '<img src="' + poster + '" loading="lazy">' +
+        '<div class="rating-pill">★ ' + item.vote_average.toFixed(1) + '</div>' +
+        (provObj.id !== "8|119|337|1899" ? '<div class="plat-pill" style="background:' + provObj.color + '">' + provObj.name + '</div>' : '') +
+      '</div>' +
+      '<div class="media-info">' +
+        '<div class="media-title">' + title + '</div>' +
+        '<div class="btn-row">' +
+          '<button class="watch-btn" onclick="event.stopPropagation();launchUrl(\'' + targetUrl + '\')">İzle / Ara</button>' +
+          '<button class="fav-btn" onclick=\'event.stopPropagation();toggleFav(' + JSON.stringify({ title, plat: provObj.name, url: targetUrl, poster }) + ')\'>★</button>' +
+        '</div>' +
       '</div>';
     grid.appendChild(card);
   });
@@ -220,56 +331,31 @@ function renderMatches() {
 function renderFavs() {
   const grid = document.getElementById('grid');
   grid.innerHTML = '';
-  if (favList.length === 0) { grid.innerHTML = '<div style="font-size:16px;color:#aaa;">Henuz favori eklenmedi.</div>'; return; }
+  if (favList.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1;padding:20px;color:#9aa4bd;">Henüz favori eklenmedi.</div>';
+    return;
+  }
   favList.forEach(item => {
     const card = document.createElement('div');
-    card.className = 'card focusable';
+    card.className = 'media-card focusable';
     card.tabIndex = 0;
     card.onclick = () => launchUrl(item.url);
     card.innerHTML =
-      '<div class="badge">' + item.plat + '</div>' +
-      (item.poster ? '<img class="poster" style="height:180px;object-fit:contain;padding:12px;" src="' + item.poster + '">' : '') +
-      '<div class="card-body"><div class="teams">' + item.title + '</div></div>' +
-      '<div class="btn-row">' +
-        '<button class="watch-btn" onclick="event.stopPropagation();launchUrl(\'' + item.url + '\')">Ac</button>' +
-        '<button class="fav-btn" style="background:#8c2323;" onclick=\'event.stopPropagation();toggleFav(' + JSON.stringify(item) + ')\'>Sil</button>' +
+      '<div class="poster-wrap">' +
+        (item.poster ? '<img src="' + item.poster + '">' : '') +
+        '<div class="plat-pill">' + item.plat + '</div>' +
+      '</div>' +
+      '<div class="media-info">' +
+        '<div class="media-title">' + item.title + '</div>' +
+        '<div class="btn-row">' +
+          '<button class="watch-btn" onclick="event.stopPropagation();launchUrl(\'' + item.url + '\')">Aç</button>' +
+          '<button class="fav-btn" style="background:#a90432;color:#fff;" onclick=\'event.stopPropagation();toggleFav(' + JSON.stringify(item) + ')\'>Sil</button>' +
+        '</div>' +
       '</div>';
     grid.appendChild(card);
   });
 }
 
-async function loadTmdb(type) {
-  const grid = document.getElementById('grid');
-  if (!API_KEY) { grid.innerHTML = '<div>API anahtari tanimli degil.</div>'; return; }
-  grid.innerHTML = '<div>Yukleniyor...</div>';
-  const today = new Date().toISOString().split('T')[0];
-  const past = new Date(Date.now() - 30 * 86400000).toISOString().split('T')[0];
-  const dateParam = type === 'movie' ? ('primary_release_date.gte=' + past + '&primary_release_date.lte=' + today) : ('first_air_date.gte=' + past + '&first_air_date.lte=' + today);
-  const url = 'https://api.themoviedb.org/3/discover/' + type + '?api_key=' + API_KEY + '&language=tr-TR&watch_region=TR&with_watch_providers=8|119|337|1899&sort_by=vote_average.desc&' + dateParam;
-  const res = await fetch(url);
-  const data = await res.json();
-  grid.innerHTML = '';
-  (data.results || []).forEach(item => {
-    if (!item.poster_path) return;
-    const title = item.title || item.name;
-    const poster = 'https://image.tmdb.org/t/p/w342' + item.poster_path;
-    const card = document.createElement('div');
-    card.className = 'card focusable';
-    card.tabIndex = 0;
-    card.onclick = () => launchUrl('https://www.netflix.com/search?q=' + encodeURIComponent(title));
-    card.innerHTML =
-      '<div class="badge">IMDb/TMDB: ' + item.vote_average.toFixed(1) + '</div>' +
-      '<img class="poster" src="' + poster + '">' +
-      '<div class="card-body"><div class="teams">' + title + '</div></div>' +
-      '<div class="btn-row">' +
-        '<button class="watch-btn" onclick="event.stopPropagation();launchUrl(\'https://www.netflix.com/search?q=' + encodeURIComponent(title) + '\')">Ara</button>' +
-        '<button class="fav-btn" onclick=\'event.stopPropagation();toggleFav(' + JSON.stringify({ title, plat: "TMDB", url: "https://www.netflix.com", poster }) + ')\'>★</button>' +
-      '</div>';
-    grid.appendChild(card);
-  });
-}
-
-// Google TV Kumanda Yon Tuslari (D-Pad: Sol/Sag/Yukari/Asagi) Odak Gezinmesi
 document.addEventListener('keydown', function(e) {
   const focusables = Array.from(document.querySelectorAll('.focusable'));
   const idx = focusables.indexOf(document.activeElement);
