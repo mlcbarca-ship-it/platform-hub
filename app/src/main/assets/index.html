@@ -8,16 +8,16 @@
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; }
   body { background: #0b0d12; color: #f5f5f5; display: flex; flex-direction: row; height: 100vh; overflow: hidden; }
   
-  /* Sol / Üst Navigasyon */
+  /* Navigasyon */
   #sidebar { width: 240px; background: #12151e; padding: 16px 12px; display: flex; flex-direction: column; gap: 8px; border-right: 1px solid #222736; overflow-y: auto; flex-shrink: 0; }
   .brand { font-size: 18px; font-weight: 800; color: #fdb912; letter-spacing: 0.5px; padding: 4px 8px 10px; border-bottom: 1px solid #222736; margin-bottom: 4px; }
   .sec-title { color: #7b849b; font-size: 11px; font-weight: 700; margin-top: 10px; padding-left: 6px; letter-spacing: 1px; }
-  .nav-btn { background: #1a1f2c; color: #dce1ee; border: 2px solid transparent; padding: 11px 14px; font-size: 14px; font-weight: 600; text-align: left; border-radius: 10px; cursor: pointer; transition: 0.15s; }
+  .nav-btn { background: #1a1f2c; color: #dce1ee; border: 2px solid transparent; padding: 11px 14px; font-size: 14px; font-weight: 600; text-align: left; border-radius: 10px; cursor: pointer; }
   .nav-btn:focus, .nav-btn.active { background: #e50914; color: #fff; border-color: #fdb912; outline: none; }
   
-  /* Ana İçerik Alanı */
+  /* Ana İçerik */
   #main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
-  #topbar { background: #12151e; padding: 14px 18px; border-bottom: 1px solid #222736; display: flex; justify-content: space-between; align-items: center; }
+  #topbar { background: #12151e; padding: 14px 18px; border-bottom: 1px solid #222736; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
   #header-title { font-size: 18px; font-weight: 700; color: #fff; }
   
   /* Filtre Çipleri */
@@ -31,21 +31,21 @@
   /* Kart Izgarası */
   #grid { flex: 1; padding: 14px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 14px; align-content: start; }
   
-  /* Sinema / Dizi Kartı */
-  .media-card { background: #161a24; border-radius: 12px; overflow: hidden; border: 2px solid #232938; display: flex; flex-direction: column; transition: transform 0.15s; }
-  .media-card:focus { transform: scale(1.03); border-color: #fdb912; outline: none; }
-  .poster-wrap { position: relative; width: 100%; aspect-ratio: 2 / 3; background: #0d1017; overflow: hidden; }
-  .poster-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .rating-pill { position: absolute; top: 8px; right: 8px; background: rgba(11, 13, 18, 0.88); color: #fdb912; font-size: 12px; font-weight: 800; padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(253,185,18,0.4); }
-  .plat-pill { position: absolute; bottom: 8px; left: 8px; background: #e50914; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 5px; }
-  .media-info { padding: 10px; display: flex; flex-direction: column; gap: 8px; flex: 1; justify-content: space-between; }
-  .media-title { font-size: 14px; font-weight: 700; line-height: 1.3; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* Sinema / Dizi Kartı (Tüm WebView Sürümleriyle Uyumlu 2:3 Poster) */
+  .media-card { background: #161a24; border-radius: 12px; overflow: hidden; border: 2px solid #232938; display: flex; flex-direction: column; }
+  .media-card:focus { border-color: #fdb912; outline: none; }
+  .poster-wrap { position: relative; width: 100%; height: 0; padding-top: 150%; background: #0d1017; overflow: hidden; }
+  .poster-wrap img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .rating-pill { position: absolute; top: 8px; right: 8px; z-index: 2; background: rgba(11, 13, 18, 0.9); color: #fdb912; font-size: 12px; font-weight: 800; padding: 4px 8px; border-radius: 6px; border: 1px solid rgba(253,185,18,0.5); }
+  .plat-pill { position: absolute; bottom: 8px; left: 8px; z-index: 2; background: #e50914; color: #fff; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 5px; }
+  .media-info { padding: 10px; display: flex; flex-direction: column; gap: 8px; flex: 1; justify-content: space-between; background: #161a24; }
+  .media-title { font-size: 14px; font-weight: 700; line-height: 1.3; color: #fff; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; min-height: 36px; }
 
   /* Maç Kartı */
   .match-card { background: #161a24; border-radius: 12px; overflow: hidden; border: 2px solid #252c3d; display: flex; flex-direction: column; }
   .match-card:focus { border-color: #00a8ff; outline: none; }
   .match-card.gs-card { background: linear-gradient(145deg, #3a0714 0%, #1d0910 100%); border-color: #fdb912; }
-  .match-badge { padding: 7px 10px; font-size: 11px; font-weight: 800; text-align: center; letter-spacing: 0.3px; }
+  .match-badge { padding: 7px 10px; font-size: 11px; font-weight: 800; text-align: center; }
   .match-time { padding: 6px; font-size: 12px; font-weight: 700; text-align: center; background: rgba(0,0,0,0.35); color: #fdb912; }
   .match-body { padding: 14px 10px; flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 6px; }
   .gs-logo { width: 42px; height: 42px; object-fit: contain; }
@@ -53,13 +53,13 @@
   .vs-tag { font-size: 11px; color: #8c96ad; font-weight: 800; }
 
   /* Ortak Buton Satırı */
-  .btn-row { display: flex; width: 100%; border-top: 1px solid #232938; }
-  .watch-btn { flex: 1; background: #1f6feb; color: #fff; border: none; padding: 10px 6px; font-size: 13px; font-weight: 700; cursor: pointer; }
-  .fav-btn { width: 44px; background: #262e40; color: #fdb912; border: none; padding: 10px 0; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .btn-row { display: flex; width: 100%; border-radius: 8px; overflow: hidden; }
+  .watch-btn { flex: 1; background: #1f6feb; color: #fff; border: none; padding: 9px 6px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .fav-btn { width: 42px; background: #262e40; color: #fdb912; border: none; padding: 9px 0; font-size: 15px; font-weight: 700; cursor: pointer; }
   .gs-card .watch-btn { background: #fdb912; color: #24040c; }
   .gs-card .fav-btn { background: #8c0a2a; color: #fff; }
 
-  /* Mobil Dikey Ekran Düzeni */
+  /* Mobil Dikey Ekran */
   @media (max-width: 768px) {
     body { flex-direction: column; }
     #sidebar { width: 100%; flex-direction: row; overflow-x: auto; padding: 10px; border-right: none; border-bottom: 1px solid #222736; scrollbar-width: none; }
@@ -101,7 +101,6 @@ const API_KEY = "f22382a7f2fea9562824f4d3eca4dadd";
 let allMatches = [];
 let activeLeague = "Tümü";
 let activeProvider = "8|119|337|1899";
-let activeProviderName = "Tümü";
 let favList = JSON.parse(localStorage.getItem('android_hub_favs') || '[]');
 
 const PROVIDERS = [
@@ -159,7 +158,6 @@ function renderProviderFilters(mediaType) {
     b.innerText = p.name;
     b.onclick = () => {
       activeProvider = p.id;
-      activeProviderName = p.name;
       renderProviderFilters(mediaType);
       loadTmdb(mediaType);
     };
@@ -168,7 +166,7 @@ function renderProviderFilters(mediaType) {
 }
 
 function renderMatchFilters() {
-  const cats = ["Tümü", "Galatasaray", "Şampiyonlar Ligi", "Süper Lig", "Premier Lig", "La Liga", "Serie A", "Bundesliga", "Ligue 1"];
+  const cats = ["Tümü", "Galatasaray", "Şampiyonlar Ligi", "Süper Lig", "Premier Lig", "La Liga", "Serie A", "Bundesliga"];
   const fb = document.getElementById('filterbar');
   fb.innerHTML = '';
   cats.forEach(c => {
@@ -180,70 +178,104 @@ function renderMatchFilters() {
   });
 }
 
-function getEspnDateRange() {
-  const fmt = d => d.toISOString().slice(0, 10).replace(/-/g, '');
-  const start = new Date();
-  const end = new Date(Date.now() + 14 * 86400000);
-  return fmt(start) + "-" + fmt(end);
+function mapLeagueInfo(rawLeague, isTr) {
+  const l = (rawLeague || "").toLowerCase();
+  if (l.includes("champions")) return { name: "Şampiyonlar Ligi", plat: isTr ? "TRT 1 / Tabii" : "Tabii", color: "#00a573", url: "https://www.tabii.com/tr/watch/live" };
+  if (l.includes("europa")) return { name: "Avrupa Ligi", plat: isTr ? "TRT 1 / Tabii" : "Tabii", color: "#00a573", url: "https://www.tabii.com/tr/watch/live" };
+  if (l.includes("turkish") || l.includes("super lig") || l.includes("süper lig")) return { name: "Süper Lig", plat: "beIN CONNECT", color: "#642396", url: "https://www.beinconnect.com.tr/canli-tv" };
+  if (l.includes("premier")) return { name: "Premier Lig", plat: "beIN CONNECT", color: "#642396", url: "https://www.beinconnect.com.tr/canli-tv" };
+  if (l.includes("la liga") || l.includes("spanish")) return { name: "La Liga", plat: "TV+ (S Sport)", color: "#d29600", url: "https://tvplus.com.tr/canli-tv" };
+  if (l.includes("serie a") || l.includes("italian")) return { name: "Serie A", plat: "TV+ (S Sport)", color: "#d29600", url: "https://tvplus.com.tr/canli-tv" };
+  if (l.includes("bundesliga") || l.includes("german")) return { name: "Bundesliga", plat: "TV+ (Tivibu)", color: "#d29600", url: "https://tvplus.com.tr/canli-tv" };
+  return { name: rawLeague || "Avrupa", plat: "Canlı Yayın", color: "#1f6feb", url: "https://www.google.com/search?q=canli+mac+izle" };
 }
 
 async function fetchMatches() {
   const grid = document.getElementById('grid');
-  grid.innerHTML = '<div style="padding:20px;color:#aaa;">Maç fikstürü yükleniyor...</div>';
-  const dateRange = getEspnDateRange();
-  const leagues = [
-    { code: "uefa.champions", name: "Şampiyonlar Ligi", plat: "Tabii", color: "#00a573", url: "https://www.tabii.com/tr/watch/live" },
-    { code: "uefa.europa", name: "Avrupa Ligi", plat: "Tabii", color: "#00a573", url: "https://www.tabii.com/tr/watch/live" },
-    { code: "tur.1", name: "Süper Lig", plat: "beIN CONNECT", color: "#642396", url: "https://www.beinconnect.com.tr/canli-tv" },
-    { code: "eng.1", name: "Premier Lig", plat: "beIN CONNECT", color: "#642396", url: "https://www.beinconnect.com.tr/canli-tv" },
-    { code: "fra.1", name: "Ligue 1", plat: "beIN CONNECT", color: "#642396", url: "https://www.beinconnect.com.tr/canli-tv" },
-    { code: "esp.1", name: "La Liga", plat: "TV+ (S Sport)", color: "#d29600", url: "https://tvplus.com.tr/canli-tv" },
-    { code: "ita.1", name: "Serie A", plat: "TV+ (S Sport)", color: "#d29600", url: "https://tvplus.com.tr/canli-tv" },
-    { code: "ger.1", name: "Bundesliga", plat: "TV+ (Tivibu)", color: "#d29600", url: "https://tvplus.com.tr/canli-tv" }
-  ];
-
+  grid.innerHTML = '<div style="grid-column:1/-1;padding:20px;color:#aaa;">Maç fikstürü yükleniyor...</div>';
   let list = [];
   const seen = new Set();
 
-  for (const lg of leagues) {
+  // 1. Kaynak: TheSportsDB (Galatasaray + Avrupa Devleri Yaklaşan Maçlar)
+  const teamIds = [
+    "133626", // Galatasaray
+    "133738", // Real Madrid
+    "133739", // Barcelona
+    "133613", // Manchester City
+    "133602", // Liverpool
+    "133604", // Arsenal
+    "133664", // Bayern Munich
+    "133681", // Inter
+    "133714"  // PSG
+  ];
+
+  await Promise.all(teamIds.map(async id => {
     try {
-      const res = await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/" + lg.code + "/scoreboard?dates=" + dateRange);
+      const res = await fetch("https://www.thesportsdb.com/api/v1/json/3/eventsnext.php?id=" + id);
       const data = await res.json();
       for (const ev of (data.events || [])) {
-        const comp = ev.competitions[0];
-        const state = comp.status.type.state;
-        if (state === "post") continue;
-
-        const homeObj = comp.competitors.find(c => c.homeAway === "home");
-        const awayObj = comp.competitors.find(c => c.homeAway === "away");
-        const home = homeObj.team.displayName;
-        const away = awayObj.team.displayName;
+        const home = ev.strHomeTeam;
+        const away = ev.strAwayTeam;
         const check = (home + " " + away).toLowerCase();
-
-        if (!ALLOWED_TEAMS.some(t => check.includes(t))) continue;
-
-        const dt = new Date(ev.date);
+        const dt = new Date((ev.dateEvent || "") + "T" + (ev.strTime || "18:00:00") + "Z");
+        if (isNaN(dt.getTime())) continue;
         const dateStr = dt.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' });
-        const timeStr = state === "in"
-          ? ("CANLI (" + homeObj.score + "-" + awayObj.score + ") • " + comp.status.type.shortDetail)
-          : (dt.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }));
-
+        const timeStr = dt.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
         const key = dateStr + "_" + home + "_" + away;
         if (seen.has(key)) continue;
         seen.add(key);
 
         const isGs = check.includes("galatasaray");
         const isTr = TURKISH_CLUBS.some(t => check.includes(t));
-
-        if ((lg.name === "Şampiyonlar Ligi" || lg.name === "Avrupa Ligi") && isTr) {
-          list.push({ home, away, league: lg.name, plat: "TV+ (TRT 1)", color: "#d29600", url: "https://tvplus.com.tr/canli-tv/trt-1-izle", dateStr, timeStr, isGs, isLive: state === "in", rawDate: dt });
-        }
-        list.push({ home, away, league: lg.name, plat: lg.plat, color: lg.color, url: lg.url, dateStr, timeStr, isGs, isLive: state === "in", rawDate: dt });
+        const info = mapLeagueInfo(ev.strLeague, isTr);
+        list.push({
+          home, away,
+          league: info.name,
+          plat: info.plat,
+          color: info.color,
+          url: info.url,
+          dateStr, timeStr,
+          isGs,
+          rawDate: dt
+        });
       }
     } catch (e) {}
-  }
+  }));
 
-  list.sort((a, b) => (b.isGs - a.isGs) || (b.isLive - a.isLive) || (a.rawDate - b.rawDate));
+  // 2. Kaynak: ESPN Canlı Skorboard (Günün Canlı Maçları)
+  const espnLeagues = ["uefa.champions", "tur.1", "eng.1", "esp.1", "ita.1", "ger.1"];
+  await Promise.all(espnLeagues.map(async code => {
+    try {
+      const res = await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/" + code + "/scoreboard");
+      const data = await res.json();
+      for (const ev of (data.events || [])) {
+        const comp = ev.competitions[0];
+        if (comp.status.type.state === "post") continue;
+        const homeObj = comp.competitors.find(c => c.homeAway === "home");
+        const awayObj = comp.competitors.find(c => c.homeAway === "away");
+        const home = homeObj.team.displayName;
+        const away = awayObj.team.displayName;
+        const check = (home + " " + away).toLowerCase();
+        if (!ALLOWED_TEAMS.some(t => check.includes(t))) continue;
+
+        const dt = new Date(ev.date);
+        const dateStr = dt.toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' });
+        const timeStr = comp.status.type.state === "in"
+          ? ("CANLI (" + homeObj.score + "-" + awayObj.score + ")")
+          : dt.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+        const key = dateStr + "_" + home + "_" + away;
+        if (seen.has(key)) continue;
+        seen.add(key);
+
+        const isGs = check.includes("galatasaray");
+        const isTr = TURKISH_CLUBS.some(t => check.includes(t));
+        const info = mapLeagueInfo(data.leagues?.[0]?.name || code, isTr);
+        list.push({ home, away, league: info.name, plat: info.plat, color: info.color, url: info.url, dateStr, timeStr, isGs, rawDate: dt });
+      }
+    } catch (e) {}
+  }));
+
+  list.sort((a, b) => (b.isGs - a.isGs) || (a.rawDate - b.rawDate));
   allMatches = list;
   renderMatchFilters(); renderMatches();
 }
@@ -258,7 +290,7 @@ function renderMatches() {
   });
 
   if (filtered.length === 0) {
-    grid.innerHTML = '<div style="grid-column:1/-1;padding:20px;color:#9aa4bd;">Seçili kategoride önümüzdeki 14 gün içinde maç bulunamadı.</div>';
+    grid.innerHTML = '<div style="grid-column:1/-1;padding:20px;color:#9aa4bd;">Seçili kategoride yaklaşan maç bulunamadı.</div>';
     return;
   }
 
