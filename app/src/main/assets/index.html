@@ -81,13 +81,13 @@
     <button class="nav-btn focusable" onclick="switchTab('series', this)">Diziler</button>
     <button class="nav-btn focusable" onclick="switchTab('favs', this)">Favorilerim</button>
     <div class="sec-title">PLATFORMLAR</div>
-    <button class="nav-btn focusable" onclick="launchUrl('https://www.netflix.com')">Netflix</button>
-    <button class="nav-btn focusable" onclick="launchUrl('https://www.primevideo.com')">Prime Video</button>
-    <button class="nav-btn focusable" onclick="launchUrl('https://www.disneyplus.com')">Disney+</button>
-    <button class="nav-btn focusable" onclick="launchUrl('https://www.max.com')">Max</button>
-    <button class="nav-btn focusable" onclick="launchUrl('https://tvplus.com.tr/canli-tv')">TV+</button>
-    <button class="nav-btn focusable" onclick="launchUrl('https://www.beinconnect.com.tr/canli-tv')">beIN CONNECT</button>
-    <button class="nav-btn focusable" onclick="launchUrl('https://www.tabii.com/tr/watch/live')">Tabii</button>
+    <button class="nav-btn focusable" onclick="openApp('netflix', '')">Netflix</button>
+    <button class="nav-btn focusable" onclick="openApp('prime', '')">Prime Video</button>
+    <button class="nav-btn focusable" onclick="openApp('disney', '')">Disney+</button>
+    <button class="nav-btn focusable" onclick="openApp('max', '')">Max</button>
+    <button class="nav-btn focusable" onclick="openApp('tvplus', '')">TV+</button>
+    <button class="nav-btn focusable" onclick="openApp('bein', '')">beIN CONNECT</button>
+    <button class="nav-btn focusable" onclick="openApp('tabii', '')">Tabii</button>
   </div>
 
   <div id="main">
@@ -103,21 +103,76 @@ let activeLeague = "Tümü";
 let activeProvider = "8|119|337|1899";
 let favList = JSON.parse(localStorage.getItem('android_hub_favs') || '[]');
 
+const APPS = {
+  netflix: {
+    pkg: "com.netflix.mediaclient",
+    web: "https://www.netflix.com",
+    searchWeb: q => "https://www.netflix.com/search?q=" + encodeURIComponent(q),
+    scheme: q => q ? ("netflix://search?q=" + encodeURIComponent(q)) : "netflix://"
+  },
+  prime: {
+    pkg: "com.amazon.avod.thirdpartyclient",
+    web: "https://www.primevideo.com",
+    searchWeb: q => "https://www.primevideo.com/search/ref=atv_nb_sr?phrase=" + encodeURIComponent(q),
+    scheme: q => q ? ("https://app.primevideo.com/search?phrase=" + encodeURIComponent(q)) : "https://app.primevideo.com"
+  },
+  disney: {
+    pkg: "com.disney.disneyplus",
+    web: "https://www.disneyplus.com",
+    searchWeb: q => "https://www.disneyplus.com/search?q=" + encodeURIComponent(q),
+    scheme: q => q ? ("https://www.disneyplus.com/search?q=" + encodeURIComponent(q)) : "https://www.disneyplus.com"
+  },
+  max: {
+    pkg: "com.wbd.stream",
+    web: "https://play.max.com",
+    searchWeb: q => "https://play.max.com/search?q=" + encodeURIComponent(q),
+    scheme: q => q ? ("https://play.max.com/search?q=" + encodeURIComponent(q)) : "https://play.max.com"
+  },
+  tvplus: {
+    pkg: "com.turkcell.ott",
+    web: "https://tvplus.com.tr/canli-tv",
+    searchWeb: () => "https://tvplus.com.tr/canli-tv",
+    scheme: () => "https://tvplus.com.tr/canli-tv"
+  },
+  bein: {
+    pkg: "com.digiturk.iq.mobil",
+    web: "https://www.beinconnect.com.tr/canli-tv",
+    searchWeb: () => "https://www.beinconnect.com.tr/canli-tv",
+    scheme: () => "https://www.beinconnect.com.tr/canli-tv"
+  },
+  tabii: {
+    pkg: "com.trt.tabii",
+    web: "https://www.tabii.com/tr/watch/live",
+    searchWeb: () => "https://www.tabii.com/tr/watch/live",
+    scheme: () => "https://www.tabii.com/tr/watch/live"
+  }
+};
+
+function openApp(appKey, query) {
+  const cfg = APPS[appKey];
+  if (!cfg) return;
+  const fallback = query ? cfg.searchWeb(query) : cfg.web;
+  const target = cfg.scheme(query).replace(/^https?:\/\//, "");
+  const proto = cfg.scheme(query).startsWith("netflix://") ? "netflix" : "https";
+  const intentUrl = "intent://" + target + "#Intent;scheme=" + proto + ";package=" + cfg.pkg + ";S.browser_fallback_url=" + encodeURIComponent(fallback) + ";end";
+  window.location.href = intentUrl;
+}
+
 const PROVIDERS = [
-  { id: "8|119|337|1899", name: "Tümü", color: "#00a878", site: "netflix.com" },
-  { id: "8", name: "Netflix", color: "#e50914", site: "netflix.com/title" },
-  { id: "119", name: "Prime Video", color: "#00a8e1", site: "primevideo.com/detail" },
-  { id: "337", name: "Disney+", color: "#113ccf", site: "disneyplus.com" },
-  { id: "1899", name: "Max", color: "#002be7", site: "max.com" }
+  { id: "8|119|337|1899", name: "Tümü", color: "#00a878", appKey: "netflix" },
+  { id: "8", name: "Netflix", color: "#e50914", appKey: "netflix" },
+  { id: "119", name: "Prime Video", color: "#00a8e1", appKey: "prime" },
+  { id: "337", name: "Disney+", color: "#113ccf", appKey: "disney" },
+  { id: "1899", name: "Max", color: "#002be7", appKey: "max" }
 ];
 
-const PROVIDER_SITES = {
-  8: "netflix.com/title",
-  119: "primevideo.com/detail",
-  9: "primevideo.com/detail",
-  337: "disneyplus.com",
-  1899: "max.com",
-  384: "max.com"
+const PROVIDER_ID_TO_KEY = {
+  8: "netflix",
+  119: "prime",
+  9: "prime",
+  337: "disney",
+  1899: "max",
+  384: "max"
 };
 
 const ALLOWED_TEAMS = [
@@ -130,41 +185,29 @@ const ALLOWED_TEAMS = [
 ];
 const TURKISH_CLUBS = ["galatasaray", "fenerbahce", "fenerbahçe", "besiktas", "beşiktaş", "trabzonspor"];
 
-function launchUrl(url) { window.location.href = url; }
-
 async function openOnPlatform(mediaType, id, title, originalTitle, forcedProviderId) {
-  let targetSite = "";
+  let appKey = "";
   if (forcedProviderId && forcedProviderId !== "8|119|337|1899") {
     const p = PROVIDERS.find(x => x.id === forcedProviderId);
-    if (p) targetSite = p.site;
+    if (p) appKey = p.appKey;
   }
 
-  try {
-    const res = await fetch('https://api.themoviedb.org/3/' + mediaType + '/' + id + '/watch/providers?api_key=' + API_KEY);
-    const data = await res.json();
-    const tr = data.results && data.results.TR;
-
-    if (!targetSite && tr) {
-      const flat = tr.flatrate || tr.ads || tr.free || [];
+  if (!appKey) {
+    try {
+      const res = await fetch('https://api.themoviedb.org/3/' + mediaType + '/' + id + '/watch/providers?api_key=' + API_KEY);
+      const data = await res.json();
+      const tr = data.results && data.results.TR;
+      const flat = (tr && (tr.flatrate || tr.ads || tr.free)) || [];
       for (const item of flat) {
-        if (PROVIDER_SITES[item.provider_id]) {
-          targetSite = PROVIDER_SITES[item.provider_id];
+        if (PROVIDER_ID_TO_KEY[item.provider_id]) {
+          appKey = PROVIDER_ID_TO_KEY[item.provider_id];
           break;
         }
       }
-    }
+    } catch (e) {}
+  }
 
-    // TMDB Türkiye doğrudan izleme sayfası (içerisinde platformun direkt "Şimdi İzle" derin bağlantısı bulunur)
-    if (tr && tr.link && !targetSite) {
-      launchUrl(tr.link);
-      return;
-    }
-  } catch (e) {}
-
-  // Google "Kendimi Şanslı Hissediyorum" (btnI) ile doğrudan platformdaki yapım sayfasına atla
-  const queryTitle = originalTitle || title;
-  const siteFilter = targetSite ? ("site:" + targetSite + " ") : "";
-  launchUrl("https://www.google.com/search?btnI=I&q=" + encodeURIComponent(siteFilter + '"' + queryTitle + '"'));
+  openApp(appKey || "netflix", title);
 }
 
 function toggleFav(item) {
@@ -224,14 +267,14 @@ function renderMatchFilters() {
 
 function mapLeagueInfo(rawLeague, isTr) {
   const l = (rawLeague || "").toLowerCase();
-  if (l.includes("champions")) return { name: "Şampiyonlar Ligi", plat: isTr ? "TRT 1 / Tabii" : "Tabii", color: "#00a573", url: "https://www.tabii.com/tr/watch/live" };
-  if (l.includes("europa")) return { name: "Avrupa Ligi", plat: isTr ? "TRT 1 / Tabii" : "Tabii", color: "#00a573", url: "https://www.tabii.com/tr/watch/live" };
-  if (l.includes("turkish") || l.includes("super lig") || l.includes("süper lig")) return { name: "Süper Lig", plat: "beIN CONNECT", color: "#642396", url: "https://www.beinconnect.com.tr/canli-tv" };
-  if (l.includes("premier")) return { name: "Premier Lig", plat: "beIN CONNECT", color: "#642396", url: "https://www.beinconnect.com.tr/canli-tv" };
-  if (l.includes("la liga") || l.includes("spanish")) return { name: "La Liga", plat: "TV+ (S Sport)", color: "#d29600", url: "https://tvplus.com.tr/canli-tv" };
-  if (l.includes("serie a") || l.includes("italian")) return { name: "Serie A", plat: "TV+ (S Sport)", color: "#d29600", url: "https://tvplus.com.tr/canli-tv" };
-  if (l.includes("bundesliga") || l.includes("german")) return { name: "Bundesliga", plat: "TV+ (Tivibu)", color: "#d29600", url: "https://tvplus.com.tr/canli-tv" };
-  return { name: rawLeague || "Avrupa", plat: "Canlı Yayın", color: "#1f6feb", url: "https://www.google.com/search?q=canli+mac+izle" };
+  if (l.includes("champions")) return { name: "Şampiyonlar Ligi", plat: isTr ? "TRT 1 / Tabii" : "Tabii", color: "#00a573", appKey: isTr ? "tvplus" : "tabii" };
+  if (l.includes("europa")) return { name: "Avrupa Ligi", plat: isTr ? "TRT 1 / Tabii" : "Tabii", color: "#00a573", appKey: isTr ? "tvplus" : "tabii" };
+  if (l.includes("turkish") || l.includes("super lig") || l.includes("süper lig")) return { name: "Süper Lig", plat: "beIN CONNECT", color: "#642396", appKey: "bein" };
+  if (l.includes("premier")) return { name: "Premier Lig", plat: "beIN CONNECT", color: "#642396", appKey: "bein" };
+  if (l.includes("la liga") || l.includes("spanish")) return { name: "La Liga", plat: "TV+ (S Sport)", color: "#d29600", appKey: "tvplus" };
+  if (l.includes("serie a") || l.includes("italian")) return { name: "Serie A", plat: "TV+ (S Sport)", color: "#d29600", appKey: "tvplus" };
+  if (l.includes("bundesliga") || l.includes("german")) return { name: "Bundesliga", plat: "TV+ (Tivibu)", color: "#d29600", appKey: "tvplus" };
+  return { name: rawLeague || "Avrupa", plat: "TV+", color: "#1f6feb", appKey: "tvplus" };
 }
 
 async function fetchMatches() {
@@ -260,7 +303,7 @@ async function fetchMatches() {
         const isGs = check.includes("galatasaray");
         const isTr = TURKISH_CLUBS.some(t => check.includes(t));
         const info = mapLeagueInfo(ev.strLeague, isTr);
-        list.push({ home, away, league: info.name, plat: info.plat, color: info.color, url: info.url, dateStr, timeStr, isGs, rawDate: dt });
+        list.push({ home, away, league: info.name, plat: info.plat, color: info.color, appKey: info.appKey, dateStr, timeStr, isGs, rawDate: dt });
       }
     } catch (e) {}
   }));
@@ -292,7 +335,7 @@ async function fetchMatches() {
         const isGs = check.includes("galatasaray");
         const isTr = TURKISH_CLUBS.some(t => check.includes(t));
         const info = mapLeagueInfo(data.leagues?.[0]?.name || code, isTr);
-        list.push({ home, away, league: info.name, plat: info.plat, color: info.color, url: info.url, dateStr, timeStr, isGs, rawDate: dt });
+        list.push({ home, away, league: info.name, plat: info.plat, color: info.color, appKey: info.appKey, dateStr, timeStr, isGs, rawDate: dt });
       }
     } catch (e) {}
   }));
@@ -321,7 +364,7 @@ function renderMatches() {
     const card = document.createElement('div');
     card.className = 'match-card focusable' + (m.isGs ? ' gs-card' : '');
     card.tabIndex = 0;
-    card.onclick = () => launchUrl(m.url);
+    card.onclick = () => openApp(m.appKey, '');
     card.innerHTML =
       '<div class="match-badge" style="background:' + (m.isGs ? '#a90432;color:#fdb912' : m.color) + '">' + (m.isGs ? '★ GS • ' : '') + m.plat + ' • ' + m.league + '</div>' +
       '<div class="match-time">' + m.dateStr + ' • ' + m.timeStr + '</div>' +
@@ -330,9 +373,11 @@ function renderMatches() {
         '<div class="teams">' + m.home + '<div class="vs-tag">VS</div>' + m.away + '</div>' +
       '</div>' +
       '<div class="btn-row">' +
-        '<button class="watch-btn" onclick="event.stopPropagation();launchUrl(\'' + m.url + '\')">Yayına Git</button>' +
-        '<button class="fav-btn" onclick=\'event.stopPropagation();toggleFav(' + JSON.stringify({ title, plat: m.plat, url: m.url, poster: m.isGs ? "https://a.espncdn.com/i/teamlogos/soccer/500/432.png" : "" }) + ')\'>★</button>' +
+        '<button class="watch-btn" id="m-open-btn">Uygulamayı Aç</button>' +
+        '<button class="fav-btn" id="m-fav-btn">★</button>' +
       '</div>';
+    card.querySelector('#m-open-btn').onclick = (e) => { e.stopPropagation(); openApp(m.appKey, ''); };
+    card.querySelector('#m-fav-btn').onclick = (e) => { e.stopPropagation(); toggleFav({ title, plat: m.plat, appKey: m.appKey, poster: m.isGs ? "https://a.espncdn.com/i/teamlogos/soccer/500/432.png" : "" }); };
     grid.appendChild(card);
   });
 }
@@ -372,7 +417,7 @@ async function loadTmdb(type) {
       '<div class="media-info">' +
         '<div class="media-title">' + title + '</div>' +
         '<div class="btn-row">' +
-          '<button class="watch-btn" id="open-btn">İzle</button>' +
+          '<button class="watch-btn" id="open-btn">Uygulamada Aç</button>' +
           '<button class="fav-btn" id="fav-btn">★</button>' +
         '</div>' +
       '</div>';
@@ -393,7 +438,9 @@ function renderFavs() {
     const card = document.createElement('div');
     card.className = 'media-card focusable';
     card.tabIndex = 0;
-    const openAction = () => item.tmdbId ? openOnPlatform(item.mediaType || 'movie', item.tmdbId, item.title, item.origTitle || item.title, '') : launchUrl(item.url);
+    const openAction = () => item.tmdbId
+      ? openOnPlatform(item.mediaType || 'movie', item.tmdbId, item.title, item.origTitle || item.title, '')
+      : openApp(item.appKey || 'tvplus', '');
     card.onclick = openAction;
     card.innerHTML =
       '<div class="poster-wrap">' +
