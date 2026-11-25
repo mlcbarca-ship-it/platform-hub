@@ -31,7 +31,7 @@
   /* Kart Izgarası */
   #grid { flex: 1; padding: 14px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 14px; grid-auto-rows: max-content; }
   
-  /* Sinema / Dizi Kartı (Doğal Tam Boy Poster + İsim + Buton) */
+  /* Sinema / Dizi Kartı */
   .media-card { background: #161a24; border-radius: 12px; border: 2px solid #232938; display: block; overflow: hidden; }
   .media-card:focus { border-color: #fdb912; outline: none; }
   .poster-wrap { position: relative; width: 100%; background: #0d1017; }
@@ -104,20 +104,20 @@ let activeProvider = "8|119|337|1899";
 let favList = JSON.parse(localStorage.getItem('android_hub_favs') || '[]');
 
 const PROVIDERS = [
-  { id: "8|119|337|1899", name: "Tümü", color: "#00a878", searchUrl: "https://www.netflix.com/search?q=" },
-  { id: "8", name: "Netflix", color: "#e50914", searchUrl: "https://www.netflix.com/search?q=" },
-  { id: "119", name: "Prime Video", color: "#00a8e1", searchUrl: "https://www.primevideo.com/search/ref=atv_nb_sr?phrase=" },
-  { id: "337", name: "Disney+", color: "#113ccf", searchUrl: "https://www.disneyplus.com/search?q=" },
-  { id: "1899", name: "Max", color: "#002be7", searchUrl: "https://play.max.com/search?q=" }
+  { id: "8|119|337|1899", name: "Tümü", color: "#00a878", site: "netflix.com" },
+  { id: "8", name: "Netflix", color: "#e50914", site: "netflix.com/title" },
+  { id: "119", name: "Prime Video", color: "#00a8e1", site: "primevideo.com/detail" },
+  { id: "337", name: "Disney+", color: "#113ccf", site: "disneyplus.com" },
+  { id: "1899", name: "Max", color: "#002be7", site: "max.com" }
 ];
 
-const PROVIDER_MAP = {
-  8: { name: "Netflix", url: "https://www.netflix.com/search?q=" },
-  119: { name: "Prime Video", url: "https://www.primevideo.com/search/ref=atv_nb_sr?phrase=" },
-  9: { name: "Prime Video", url: "https://www.primevideo.com/search/ref=atv_nb_sr?phrase=" },
-  337: { name: "Disney+", url: "https://www.disneyplus.com/search?q=" },
-  1899: { name: "Max", url: "https://play.max.com/search?q=" },
-  384: { name: "Max", url: "https://play.max.com/search?q=" }
+const PROVIDER_SITES = {
+  8: "netflix.com/title",
+  119: "primevideo.com/detail",
+  9: "primevideo.com/detail",
+  337: "disneyplus.com",
+  1899: "max.com",
+  384: "max.com"
 };
 
 const ALLOWED_TEAMS = [
@@ -132,25 +132,39 @@ const TURKISH_CLUBS = ["galatasaray", "fenerbahce", "fenerbahçe", "besiktas", "
 
 function launchUrl(url) { window.location.href = url; }
 
-async function openOnPlatform(mediaType, id, title, forcedProviderId) {
+async function openOnPlatform(mediaType, id, title, originalTitle, forcedProviderId) {
+  let targetSite = "";
   if (forcedProviderId && forcedProviderId !== "8|119|337|1899") {
     const p = PROVIDERS.find(x => x.id === forcedProviderId);
-    if (p) { launchUrl(p.searchUrl + encodeURIComponent(title)); return; }
+    if (p) targetSite = p.site;
   }
+
   try {
     const res = await fetch('https://api.themoviedb.org/3/' + mediaType + '/' + id + '/watch/providers?api_key=' + API_KEY);
     const data = await res.json();
     const tr = data.results && data.results.TR;
-    const flat = (tr && (tr.flatrate || tr.ads || tr.free)) || [];
-    for (const item of flat) {
-      if (PROVIDER_MAP[item.provider_id]) {
-        launchUrl(PROVIDER_MAP[item.provider_id].url + encodeURIComponent(title));
-        return;
+
+    if (!targetSite && tr) {
+      const flat = tr.flatrate || tr.ads || tr.free || [];
+      for (const item of flat) {
+        if (PROVIDER_SITES[item.provider_id]) {
+          targetSite = PROVIDER_SITES[item.provider_id];
+          break;
+        }
       }
     }
-    if (tr && tr.link) { launchUrl(tr.link); return; }
+
+    // TMDB Türkiye doğrudan izleme sayfası (içerisinde platformun direkt "Şimdi İzle" derin bağlantısı bulunur)
+    if (tr && tr.link && !targetSite) {
+      launchUrl(tr.link);
+      return;
+    }
   } catch (e) {}
-  launchUrl("https://www.netflix.com/search?q=" + encodeURIComponent(title));
+
+  // Google "Kendimi Şanslı Hissediyorum" (btnI) ile doğrudan platformdaki yapım sayfasına atla
+  const queryTitle = originalTitle || title;
+  const siteFilter = targetSite ? ("site:" + targetSite + " ") : "";
+  launchUrl("https://www.google.com/search?btnI=I&q=" + encodeURIComponent(siteFilter + '"' + queryTitle + '"'));
 }
 
 function toggleFav(item) {
@@ -342,13 +356,13 @@ async function loadTmdb(type) {
   (data.results || []).forEach(item => {
     if (!item.poster_path) return;
     const title = item.title || item.name;
+    const origTitle = item.original_title || item.original_name || title;
     const poster = 'https://image.tmdb.org/t/p/w500' + item.poster_path;
-    const safeTitle = title.replace(/'/g, "\\'").replace(/"/g, '&quot;');
 
     const card = document.createElement('div');
     card.className = 'media-card focusable';
     card.tabIndex = 0;
-    card.onclick = () => openOnPlatform(type, item.id, title, provObj.id);
+    card.onclick = () => openOnPlatform(type, item.id, title, origTitle, provObj.id);
     card.innerHTML =
       '<div class="poster-wrap">' +
         '<img src="' + poster + '" loading="lazy">' +
@@ -358,10 +372,12 @@ async function loadTmdb(type) {
       '<div class="media-info">' +
         '<div class="media-title">' + title + '</div>' +
         '<div class="btn-row">' +
-          '<button class="watch-btn" onclick="event.stopPropagation();openOnPlatform(\'' + type + '\',' + item.id + ',\'' + safeTitle + '\',\'' + provObj.id + '\')">Platformda Aç</button>' +
-          '<button class="fav-btn" onclick=\'event.stopPropagation();toggleFav(' + JSON.stringify({ title, plat: provObj.name, mediaType: type, tmdbId: item.id, poster }) + ')\'>★</button>' +
+          '<button class="watch-btn" id="open-btn">İzle</button>' +
+          '<button class="fav-btn" id="fav-btn">★</button>' +
         '</div>' +
       '</div>';
+    card.querySelector('#open-btn').onclick = (e) => { e.stopPropagation(); openOnPlatform(type, item.id, title, origTitle, provObj.id); };
+    card.querySelector('#fav-btn').onclick = (e) => { e.stopPropagation(); toggleFav({ title, origTitle, plat: provObj.name, mediaType: type, tmdbId: item.id, poster }); };
     grid.appendChild(card);
   });
 }
@@ -377,7 +393,7 @@ function renderFavs() {
     const card = document.createElement('div');
     card.className = 'media-card focusable';
     card.tabIndex = 0;
-    const openAction = () => item.tmdbId ? openOnPlatform(item.mediaType || 'movie', item.tmdbId, item.title, '') : launchUrl(item.url);
+    const openAction = () => item.tmdbId ? openOnPlatform(item.mediaType || 'movie', item.tmdbId, item.title, item.origTitle || item.title, '') : launchUrl(item.url);
     card.onclick = openAction;
     card.innerHTML =
       '<div class="poster-wrap">' +
@@ -388,10 +404,11 @@ function renderFavs() {
         '<div class="media-title">' + item.title + '</div>' +
         '<div class="btn-row">' +
           '<button class="watch-btn" id="open-fav-btn">Aç</button>' +
-          '<button class="fav-btn" style="background:#a90432;color:#fff;" onclick=\'event.stopPropagation();toggleFav(' + JSON.stringify(item) + ')\'>Sil</button>' +
+          '<button class="fav-btn" style="background:#a90432;color:#fff;" id="del-fav-btn">Sil</button>' +
         '</div>' +
       '</div>';
     card.querySelector('#open-fav-btn').onclick = (e) => { e.stopPropagation(); openAction(); };
+    card.querySelector('#del-fav-btn').onclick = (e) => { e.stopPropagation(); toggleFav(item); };
     grid.appendChild(card);
   });
 }
